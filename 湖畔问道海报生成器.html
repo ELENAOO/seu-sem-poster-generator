@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>湖畔问道 · 学术论坛海报生成器 — 东南大学经济管理学院</title>
+<style>
+  :root {
+    --bg: #eef2f8;
+    --panel: #ffffff;
+    --panel-soft: #f6f8fc;
+    --border: #dce3f0;
+    --border-strong: #c5d1e6;
+    --text: #17233b;
+    --text-muted: #5b6b86;
+    --primary: #1456c4;
+    --primary-hover: #0e45a3;
+    --primary-soft: #e8f0fe;
+    --accent: #0ea5e9;
+    --success: #0f8a5f;
+    --danger: #d94646;
+    --radius: 12px;
+    --shadow-sm: 0 2px 8px rgba(20, 44, 96, 0.06);
+    --shadow-md: 0 10px 30px rgba(15, 36, 84, 0.10);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* Header */
+  .topbar {
+    height: 58px;
+    background: linear-gradient(90deg, #0d2b6b 0%, #15459c 55%, #166db8 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-shadow: 0 2px 12px rgba(10, 30, 75, 0.22);
+    position: relative;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .brand-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+  }
+  .brand-sub {
+    font-size: 11px;
+    opacity: 0.78;
+    font-weight: 400;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .top-btn {
+    background: rgba(255, 255, 255, 0.13);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .top-btn:hover {
+    background: rgba(255, 255, 255, 0.23);
+    border-color: rgba(255, 255, 255, 0.42);
+  }
+  .top-btn.highlight {
+    background: #22b8cf;
+    border-color: #3bc9db;
+    color: #072238;
+    font-weight: 600;
+  }
+  .top-btn.highlight:hover {
+    background: #3bc9db;
+  }
+
+  /* Main layout */
+  .workspace {
+    display: flex;
+    height: calc(100vh - 58px);
+    overflow: hidden;
+  }
+
+  /* Left editor sidebar */
+  .sidebar {
+    width: 440px;
+    min-width: 390px;
+    max-width: 480px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px 28px;
+  }
+  .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: #cbd5e6; border-radius: 99px; }
+
+  .section-card {
+    background: var(--panel-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #163775;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title .hint {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  /* Series pills */
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .series-btn {
+    border: 1.5px solid var(--border-strong);
+    background: #fff;
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .series-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .series-btn.active {
+    background: linear-gradient(135deg, #134cb5, #1875d1);
+    border-color: #134cb5;
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(20, 86, 196, 0.25);
+  }
+
+  .custom-series-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-strong);
+    display: none;
+  }
+  .custom-series-box.show { display: block; }
+
+  /* Form controls */
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+  .field-row .field { margin-bottom: 0; }
+
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #344767;
+    margin-bottom: 4px;
+  }
+  label .sub {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.45;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(20, 86, 196, 0.12);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 76px;
+  }
+
+  /* Photo upload & crop widget */
+  .photo-widget {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .photo-stage {
+    width: 104px;
+    height: 132px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #d7e4f8, #eef3fb);
+    border: 1.5px dashed #9fb5d9;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    cursor: grab;
+    user-select: none;
+  }
+  .photo-stage.has-img {
+    border-style: solid;
+    border-color: var(--primary);
+  }
+  .photo-stage:active { cursor: grabbing; }
+  .photo-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .photo-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 11px;
+    color: #546a8e;
+    padding: 8px;
+    pointer-events: none;
+  }
+  .photo-controls {
+    flex: 1;
+    min-width: 0;
+  }
+  .photo-btn-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .btn-sm {
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .btn-sm.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-sm.primary:hover { background: var(--primary-hover); }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .slider-row span:first-child { width: 42px; flex-shrink: 0; }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+  .slider-row .val { width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Collapsible advanced drawer */
+  details.advanced-box {
+    background: var(--panel-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+  details.advanced-box summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #36507d;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.advanced-box summary::-webkit-details-marker { display: none; }
+  details.advanced-box summary::after {
+    content: "展开 ▾";
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  details.advanced-box[open] summary::after { content: "收起 ▴"; }
+  .advanced-body {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Bottom Export Dock inside sidebar */
+  .export-dock {
+    border-top: 1px solid var(--border);
+    background: #fff;
+    padding: 12px 16px 14px;
+    box-shadow: 0 -4px 16px rgba(18, 38, 84, 0.06);
+  }
+  .export-tabs {
+    display: flex;
+    background: #edf2fa;
+    border-radius: 9px;
+    padding: 3px;
+    margin-bottom: 10px;
+  }
+  .export-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .export-tab.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(16, 40, 90, 0.12);
+  }
+  .export-spec {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .export-spec select {
+    width: auto;
+    padding: 3px 7px;
+    font-size: 11.5px;
+    border-radius: 6px;
+  }
+  .export-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .btn-export {
+    border: 1px solid var(--border-strong);
+    background: #f8faff;
+    color: #163775;
+    border-radius: 9px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .btn-export:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .btn-export-both {
+    width: 100%;
+    border: none;
+    background: linear-gradient(135deg, #134cb5 0%, #1971d2 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(20, 86, 196, 0.28);
+    transition: transform 0.12s, box-shadow 0.15s;
+  }
+  .btn-export-both:hover {
+    box-shadow: 0 6px 18px rgba(20, 86, 196, 0.36);
+    transform: translateY(-1px);
+  }
+  .btn-export-both:active { transform: translateY(0); }
+
+  /* Right preview pane */
+  .preview-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 25% 20%, #e4ebf7 0%, #d8e1f0 100%);
+    overflow: hidden;
+  }
+  .preview-bar {
+    height: 44px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(185, 200, 224, 0.6);
+  }
+  .view-switch {
+    display: flex;
+    gap: 5px;
+  }
+  .view-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #465877;
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .view-btn.active {
+    background: #fff;
+    border-color: var(--border-strong);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(15, 35, 80, 0.08);
+  }
+  .preview-status {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #14a46a;
+    display: inline-block;
+    margin-right: 4px;
+  }
+
+  .preview-stage {
+    flex: 1;
+    overflow: auto;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+  .preview-stage.single-mode {
+    align-items: center;
+  }
+
+  .poster-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-height: 100%;
+  }
+  .poster-frame.portrait {
+    flex: 0 1 35%;
+  }
+  .poster-frame.landscape {
+    flex: 0 1 65%;
+  }
+  .preview-stage.single-mode .poster-frame {
+    flex: 0 1 auto;
+  }
+  .poster-frame.hidden { display: none; }
+  .poster-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #36496b;
+    background: rgba(255, 255, 255, 0.84);
+    padding: 4px 12px;
+    border-radius: 99px;
+    border: 1px solid rgba(180, 196, 224, 0.72);
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .poster-canvas-wrap {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 14px 40px rgba(14, 34, 82, 0.22);
+    background: #162452;
+    cursor: zoom-in;
+    transition: transform 0.16s ease;
+    line-height: 0;
+    max-width: 100%;
+  }
+  .poster-canvas-wrap:hover {
+    transform: translateY(-2px);
+  }
+  .poster-canvas-wrap canvas {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 165px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  .preview-stage.single-mode .poster-frame.portrait .poster-canvas-wrap canvas {
+    max-height: calc(100vh - 150px);
+    max-width: calc(100vw - 500px);
+  }
+  .preview-stage.single-mode .poster-frame.landscape .poster-canvas-wrap canvas {
+    max-width: calc(100vw - 500px);
+    max-height: calc(100vh - 155px);
+  }
+
+  /* Modal & Lightbox */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 24, 54, 0.56);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    width: min(640px, 95vw);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(8, 22, 58, 0.35);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 15px;
+    color: #163775;
+  }
+  .modal-close {
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 6px;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: var(--panel-soft);
+  }
+
+  .lightbox-img {
+    max-width: 92vw;
+    max-height: 90vh;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    cursor: zoom-out;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #10254f;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(10, 26, 65, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 200;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .preset-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .preset-chip {
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: #364a6e;
+    border-radius: 99px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge" id="brandBadge">SEU</div>
+    <div>
+      <div class="brand-title">湖畔问道 · 学术海报生成器</div>
+      <div class="brand-sub">东南大学经济管理学院 · 竖版 9:16 &amp; 横版 16:9 原精度双版同步生成</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="top-btn highlight" id="btnSmartPaste" title="直接粘贴微信或邮件里的讲座通知，自动提取填入">✨ 智能粘贴导入</button>
+    <button class="top-btn" id="btnImportJson" title="导入之前保存的海报配置 JSON">📂 导入配置</button>
+    <button class="top-btn" id="btnExportJson" title="将当前文字与排版配置保存为 JSON 文件，方便下次修改">💾 保存配置</button>
+    <button class="top-btn" id="btnClearForm" title="清空当前文字内容，开始制作新海报">🧹 清空新建</button>
+    <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+  </div>
+</header>
+
+<!-- Main Workspace -->
+<div class="workspace">
+  <!-- Left Sidebar Form -->
+  <aside class="sidebar">
+    <div class="sidebar-scroll">
+
+      <!-- Quick sample presets -->
+      <div class="preset-bar">
+        <span style="font-size:11.5px;color:#5b6b86;align-self:center;">演示范例：</span>
+        <button class="preset-chip" data-preset="fenghua">风华（中文场）</button>
+        <button class="preset-chip" data-preset="xingzhu">兴竹（英文场）</button>
+        <button class="preset-chip" data-preset="dingxin">鼎新（含点评人）</button>
+      </div>
+
+      <!-- 1. Forum Series -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>1. 选择论坛系列</span>
+          <span class="hint">已内置无损原版书法标题</span>
+        </div>
+        <div class="series-grid">
+          <button class="series-btn active" data-series="fenghua">风华论坛</button>
+          <button class="series-btn" data-series="xingzhu">兴竹论坛</button>
+          <button class="series-btn" data-series="dingxin">鼎新论坛</button>
+          <button class="series-btn" data-series="custom">自定义/峰会</button>
+        </div>
+
+        <div class="custom-series-box" id="customSeriesBox">
+          <div class="field-row">
+            <div class="field">
+              <label>自定义系列 / 峰会名称</label>
+              <input type="text" id="customSeriesName" placeholder="例如：青年峰会 / 领航论坛" value="青年峰会" />
+            </div>
+            <div class="field">
+              <label>前缀标识</label>
+              <select id="customSeriesPrefix">
+                <option value="hupan">保留「经管圆标 + 湖畔问道 ·」</option>
+                <option value="emblem">仅保留「经管圆标」</option>
+                <option value="none">纯文字（无圆标）</option>
+                <option value="image">导入自定义透明 PNG 标题图</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="customLogoUploadRow" style="display:none;">
+            <label>上传透明背景 PNG 标题图 <span class="sub">建议纯白字透明底</span></label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-sm" id="btnUploadCustomLogo" type="button">选择标题 PNG 图片</button>
+              <span id="customLogoStatus" style="font-size:11.5px;color:#5b6b86;">未上传</span>
+              <input type="file" id="customLogoInput" accept="image/png,image/webp,image/svg+xml" style="display:none" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Speaker Photo -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>2. 嘉宾照片</span>
+          <span class="hint">可直接在左侧小框中拖拽调整位置</span>
+        </div>
+        <div class="photo-widget">
+          <div class="photo-stage" id="photoStage" title="按住鼠标拖动调整构图，滚动滚轮缩放">
+            <canvas id="photoThumbCanvas" width="208" height="264"></canvas>
+            <div class="photo-placeholder" id="photoPlaceholder">
+              <div style="font-size:22px;margin-bottom:4px;">🖼️</div>
+              <div>点击或拖入<br/>嘉宾照片</div>
+            </div>
+          </div>
+          <div class="photo-controls">
+            <div class="photo-btn-row">
+              <button class="btn-sm primary" id="btnPickPhoto" type="button">上传照片</button>
+              <button class="btn-sm" id="btnResetPhoto" type="button">重置构图</button>
+              <input type="file" id="photoInput" accept="image/*" style="display:none" />
+            </div>
+            <div class="slider-row">
+              <span>缩放</span>
+              <input type="range" id="photoZoom" min="100" max="260" value="100" />
+              <span class="val" id="photoZoomVal">100%</span>
+            </div>
+            <div class="slider-row">
+              <span>左右</span>
+              <input type="range" id="photoPanX" min="-50" max="50" value="0" />
+              <span class="val" id="photoPanXVal">0</span>
+            </div>
+            <div class="slider-row">
+              <span>上下</span>
+              <input type="range" id="photoPanY" min="-50" max="50" value="0" />
+              <span class="val" id="photoPanYVal">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Basic Info -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>3. 讲座基本信息</span>
+          <span class="hint">竖版与横版自动联动排版</span>
+        </div>
+
+        <div class="field">
+          <label>报告题目 <span class="sub">自动智能平衡断行，也可按回车手动分行</span></label>
+          <textarea id="fTitle" rows="2" style="min-height:56px;" placeholder="请输入中英文报告题目..."></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>主讲人姓名</label>
+            <input type="text" id="fSpeakerName" placeholder="例如：张琼 / Anming Zhang" />
+          </div>
+          <div class="field">
+            <label>主讲人单位</label>
+            <input type="text" id="fSpeakerOrg" placeholder="例如：中国人民大学" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>主持人 <span class="sub">含单位，留空隐藏</span></label>
+            <input type="text" id="fHost" placeholder="例如：谢呈阳（东南大学）" />
+          </div>
+          <div class="field">
+            <label>点评人 <span class="sub">选填，留空自动隐藏</span></label>
+            <input type="text" id="fDiscussant" placeholder="例如：刘修岩、陈露（东南大学）" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>会议时间</label>
+            <input type="text" id="fTime" placeholder="例如：2026年11月27日 14:30" />
+          </div>
+          <div class="field">
+            <label>会议地点</label>
+            <input type="text" id="fLocation" placeholder="例如：综合楼104" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Bio & Abstract -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>4. 简介文案</span>
+          <span class="hint">自动识别中英文并计算最优字号与行距</span>
+        </div>
+        <div class="field">
+          <label>报告人简介 <span class="sub" id="bioCount">0 字</span></label>
+          <textarea id="fBio" rows="5" placeholder="粘贴报告人简介（支持全中文或英文长段，自动对齐防溢出）..."></textarea>
+        </div>
+        <div class="field">
+          <label>报告内容简介 <span class="sub" id="absCount">0 字</span></label>
+          <textarea id="fAbstract" rows="6" placeholder="粘贴报告内容摘要（支持全中文或英文长段，自动对齐防溢出）..."></textarea>
+        </div>
+      </div>
+
+      <!-- 5. Optional fine-tuning -->
+      <details class="advanced-box">
+        <summary>⚙️ 排版与字体风格微调（默认已锁定最优美化方案）</summary>
+        <div class="advanced-body">
+          <div class="field-row">
+            <div class="field">
+              <label>排版字体风格</label>
+              <select id="optFontStyle">
+                <option value="modern">现代学术黑体（推荐·公众号清晰）</option>
+                <option value="classic">经典双语（中文黑体 + 英文衬线）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>竖版标题重影效果</label>
+              <select id="optTitleGhost">
+                <option value="refined">精致淡雅重影（推荐）</option>
+                <option value="original">原版明显重影</option>
+                <option value="none">关闭重影（极简清晰）</option>
+              </select>
+            </div>
+          </div>
+          <div class="slider-row">
+            <span style="width:82px;">标题字号微调</span>
+            <input type="range" id="optTitleScale" min="85" max="115" value="100" />
+            <span class="val" id="optTitleScaleVal">100%</span>
+          </div>
+          <div class="slider-row">
+            <span style="width:82px;">正文字号微调</span>
+            <input type="range" id="optBodyScale" min="85" max="115" value="100" />
+            <span class="val" id="optBodyScaleVal">100%</span>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>导出文件名前缀 <span class="sub">留空则按「日期+姓名」自动命名</span></label>
+            <input type="text" id="optFilePrefix" placeholder="自动，例如：261127张琼" />
+          </div>
+        </div>
+      </details>
+
+    </div>
+
+    <!-- Bottom Export Dock -->
+    <div class="export-dock">
+      <div class="export-tabs">
+        <button class="export-tab active" data-export-mode="wechat">📱 公众号高清（日常推荐）</button>
+        <button class="export-tab" data-export-mode="print">🖨️ 原尺寸喷绘 / 大屏（保留）</button>
+      </div>
+      <div class="export-spec">
+        <span id="exportSpecText">竖版 1800×3200 · 横版 2560×1440（高清轻量不压糊）</span>
+        <select id="exportFormat" title="输出格式">
+          <option value="jpg">JPG（推荐）</option>
+          <option value="png">PNG 无损</option>
+        </select>
+      </div>
+      <div class="export-btns">
+        <button class="btn-export" id="btnExportPortrait">⬇️ 仅导出竖版</button>
+        <button class="btn-export" id="btnExportLandscape">⬇️ 仅导出横版</button>
+      </div>
+      <button class="btn-export-both" id="btnExportBoth">🚀 一键导出竖版 + 横版海报</button>
+    </div>
+  </aside>
+
+  <!-- Right Live Preview -->
+  <main class="preview-pane">
+    <div class="preview-bar">
+      <div class="view-switch">
+        <button class="view-btn active" data-view="both">双版并排预览</button>
+        <button class="view-btn" data-view="portrait">专注竖版 (9:16)</button>
+        <button class="view-btn" data-view="landscape">专注横版 (16:9)</button>
+      </div>
+      <div class="preview-status">
+        <span><span class="status-dot"></span><span id="renderInfo">实时高精度渲染就绪 · 点击海报可放大查看细节</span></span>
+      </div>
+    </div>
+
+    <div class="preview-stage" id="previewStage">
+      <div class="poster-frame portrait" id="framePortrait">
+        <div class="poster-label">竖版海报 · 原精度 3543 × 6299 (9:16 · 90×160cm)</div>
+        <div class="poster-canvas-wrap" id="wrapPortrait" title="点击放大全屏检视">
+          <canvas id="canvasPortrait"></canvas>
+        </div>
+      </div>
+
+      <div class="poster-frame landscape" id="frameLandscape">
+        <div class="poster-label">横版海报 · 原精度 6299 × 3543 (16:9 · 160×90cm)</div>
+        <div class="poster-canvas-wrap" id="wrapLandscape" title="点击放大全屏检视">
+          <canvas id="canvasLandscape"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Smart Paste Modal -->
+<div class="modal-backdrop" id="pasteModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>✨ 智能粘贴讲座通知（自动识别填入）</span>
+      <button class="modal-close" id="closePasteModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0 0 10px;font-size:12.5px;color:#556684;line-height:1.6;">
+        直接粘贴微信群、邮件或 Word 里的讲座通知文本，工具会自动识别「系列 / 题目 / 主讲人 / 主持人 / 点评人 / 时间 / 地点 / 报告人简介 / 报告简介」并一键填充：
+      </p>
+      <textarea id="smartPasteInput" rows="11" style="min-height:220px;" placeholder="示例格式：
+湖畔问道·风华论坛
+报告题目：数字经济与区域协同发展的实证研究
+主讲人：李明华（复旦大学）
+主持人：王志强（东南大学）
+点评人：陈晨（东南大学）
+会议时间：2026年12月15日 14:30
+会议地点：综合楼104
+报告人简介：复旦大学经济学院教授...
+报告内容简介：本研究基于..."></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-sm" id="cancelPasteModal">取消</button>
+      <button class="btn-sm primary" id="applySmartPaste">识别并填入表单</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox Fullscreen Preview -->
+<div class="modal-backdrop" id="lightboxModal" style="background:rgba(6,14,34,0.86);">
+  <img id="lightboxImg" class="lightbox-img" alt="高清预览" />
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Offline High-Res Assets -->
+<script src="template_assets/assets.js"></script>
+<script src="template_assets/demo_photos.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================================
+  // 1. CONSTANTS & STATE
+  // =========================================================================
+  const FULL_P = { w: 3543, h: 6299 };
+  const FULL_L = { w: 6299, h: 3543 };
+  // Live preview render scale (high enough to look razor sharp, instant < 40ms render)
+  const PREV_SCALE = 0.28;
+
+  const PRESETS = {
+    fenghua: {
+      series: "fenghua",
+      title: "数字治理与区域高质量发展：基层协同的新机制",
+      speakerName: "张琼",
+      speakerOrg: "中国人民大学",
+      host: "谢呈阳（东南大学）",
+      discussant: "",
+      time: "2026年11月27日 14:30",
+      location: "综合楼104",
+      bio: "中国人民大学公共管理学院教授，博士生导师，长期聚焦宏观经济增长潜力、公共政策顶层设计与基层治理现代化等领域研究。近年来围绕数字乡村建设、区域协调发展与公共服务供给开展系统调查实践，多项政策研究报告获重要批示并被国家及地方主管部门采纳。已在国内外高水平学术期刊发表论文四十余篇，主持国家自然科学基金面上项目与青年项目、教育部人文社科项目等，相关研究成果曾荣获重要经济学学术奖项。",
+      abstract: "在推进国家治理体系和治理能力现代化的进程中，破解政策执行“最后一公里”难题始终是理论与实践共同关注的核心议题。本报告基于多省份长时段微观追踪调研数据，综合运用准自然实验与多维固定效应模型，系统考察基层组织协同机制对区域发展质量与居民福利改善的综合影响。研究发现，强化跨部门信息联动与精准化资源匹配，能够显著提升欠发达地区的公共服务可达性与内生发展动能，为完善城乡融合发展体制机制、促进区域协同共进提供坚实的实证依据与政策启示。",
+      demoPhoto: "zhangqiong"
+    },
+    xingzhu: {
+      series: "xingzhu",
+      title: "Resilient Urban Logistics and Low-Altitude Network Design for Emergency Response",
+      speakerName: "吴凌霄",
+      speakerOrg: "香港理工大学",
+      host: "金子亮（东南大学）",
+      discussant: "",
+      time: "2026年11月29日 14:00",
+      location: "综合楼310",
+      bio: "Dr. Lingxiao Wu is an Assistant Professor in the Department of Aeronautical and Aviation Engineering at The Hong Kong Polytechnic University (PolyU), where he also serves as a Co-PI at the Research Centre for Low Altitude Economy. Prior to joining PolyU, he was a Postdoctoral Research Fellow at HEC Montreal, Canada. He received his PhD in Transportation Studies from PolyU, MSc in Management Science from Tongji University, and BSc in Logistics Management from Dalian Maritime University. His research combines operations research and data analytics to address complex challenges in aviation, maritime, and urban logistics systems, with publications in leading international journals.",
+      abstract: "Emerging low-altitude unmanned aerial delivery networks offer transformative potential for time-critical emergency response, yet practical deployment faces twin hurdles of spatial equity across communities and operational disruptions under severe weather. This talk introduces an integrated optimization framework that jointly balances system-wide response efficiency, equitable coverage for underserved districts, and weather-resilient dispatch policies. Leveraging exact decomposition algorithms and discrete-event simulation calibrated on real meteorological and urban demand datasets, we demonstrate substantial reductions in average arrival times alongside marked improvements in worst-case community coverage, offering actionable guidance for resilient urban infrastructure planning.",
+      demoPhoto: "wulingxiao"
+    },
+    dingxin: {
+      series: "dingxin",
+      title: "Beyond Learning Curves: Cost Efficiency and Innovation in Frontier Infrastructure Industries",
+      speakerName: "Anming Zhang",
+      speakerOrg: "University of British Columbia",
+      host: "高彦彦（东南大学）",
+      discussant: "刘修岩、陈露（东南大学）",
+      time: "2026年12月8日 15:30",
+      location: "综合楼204",
+      bio: "Anming Zhang is a Professor in Operations and Logistics and holds the Vancouver International Airport Authority Professorship in Air Transportation at the Sauder School of Business, University of British Columbia. He has served as President of the World Air Transport Research Society and President of the Transportation and Public Utilities Group (TPUG) of the American Economic Association. Prof. Zhang has published extensively across transportation economics, industrial organization, and international trade, receiving multiple international best paper distinctions and serving in chief editorial roles at flagship academic journals.",
+      abstract: "Rapid private-sector expansion in high-technology transport and launch markets has sparked renewed academic interest in the economic drivers of sustained cost decline. While prior empirical literature emphasizes cumulative production experience, far less is known about how firm-level operational efficiency evolves relative to the industry cost frontier. Extending classical learning models within a stochastic frontier framework, this study separates technological progress from firm-specific inefficiency using multi-year operational and patent records. Our empirical findings highlight substantial scope for additional cost reductions through organizational specialization, cross-firm knowledge spillovers, and disciplined capacity management.",
+      demoPhoto: "anmingzhang"
+    }
+  };
+
+  const state = {
+    series: "fenghua",
+    customSeriesName: "青年峰会",
+    customSeriesPrefix: "hupan",
+    customLogoImg: null,
+    title: "",
+    speakerName: "",
+    speakerOrg: "",
+    host: "",
+    discussant: "",
+    time: "",
+    location: "",
+    bio: "",
+    abstract: "",
+    photoImg: null,
+    photoZoom: 1.0,
+    photoPanX: 0,
+    photoPanY: 0,
+    fontStyle: "modern",
+    titleGhost: "refined",
+    titleScale: 1.0,
+    bodyScale: 1.0,
+    filePrefix: "",
+    exportMode: "wechat",
+    exportFormat: "jpg",
+    viewMode: "both"
+  };
+
+  const loadedImages = {};
+  let assetsReady = false;
+
+  // =========================================================================
+  // 2. ASSET LOADING
+  // =========================================================================
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = (e) => reject(e);
+      img.src = src;
+    });
+  }
+
+  async function initAssets() {
+    if (!window.POSTER_ASSETS) {
+      showToast("未找到 template_assets/assets.js，请确认文件与 HTML 在同一目录");
+      return;
+    }
+    const keys = Object.keys(window.POSTER_ASSETS);
+    const list = await Promise.all(keys.map(k => loadImage(window.POSTER_ASSETS[k]).then(im => [k, im])));
+    for (const [k, im] of list) loadedImages[k] = im;
+
+    if (window.DEMO_PHOTOS) {
+      const pkeys = Object.keys(window.DEMO_PHOTOS);
+      const plist = await Promise.all(pkeys.map(k => loadImage(window.DEMO_PHOTOS[k]).then(im => [k, im])));
+      for (const [k, im] of plist) loadedImages["demo_" + k] = im;
+    }
+
+    if (window.POSTER_ASSETS.logoEmblem) {
+      const badge = document.getElementById("brandBadge");
+      badge.innerHTML = `<img src="${window.POSTER_ASSETS.logoEmblem}" alt="经管" />`;
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
+
+    assetsReady = true;
+    if (!restoreDraft()) {
+      applyPreset("fenghua", true);
+    } else {
+      syncUIFromState();
+      scheduleRender(true);
+    }
+  }
+
+  // =========================================================================
+  // 3. TYPOGRAPHY & SMART TEXT ENGINE (CJK + ENGLISH PUBLICATION QUALITY)
+  // =========================================================================
+  const NO_LINE_START = new Set("，。、；：？！）》」』】”’·…—.,;:?!)]}%".split(""));
+  const NO_LINE_END = new Set("（《「『【“‘([{".split(""));
+
+  function isCJK(ch) {
+    if (!ch) return false;
+    const code = ch.charCodeAt(0);
+    return (code >= 0x4E00 && code <= 0x9FFF) ||
+           (code >= 0x3400 && code <= 0x4DBF) ||
+           (code >= 0x3000 && code <= 0x303F) ||
+           (code >= 0xFF00 && code <= 0xFFEF);
+  }
+
+  function isMostlyCJK(text) {
+    if (!text) return true;
+    let cjk = 0, latin = 0;
+    for (let i = 0; i < text.length; i++) {
+      const c = text.charCodeAt(i);
+      if (c >= 0x4E00 && c <= 0x9FFF) cjk++;
+      else if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) latin++;
+    }
+    return cjk >= latin * 0.35;
+  }
+
+  function fontFamilyFor(role, isEnText) {
+    if (role === "title" || role === "label" || role === "info") {
+      return '"Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif';
+    }
+    if (state.fontStyle === "classic" && isEnText) {
+      return '"Georgia", "Times New Roman", "Noto Serif SC", serif';
+    }
+    return '"Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif';
+  }
+
+  // Tokenize mixed Chinese/English text into atomic wrappable units
+  function tokenizeParagraph(text) {
+    const tokens = [];
+    let i = 0;
+    const n = text.length;
+    while (i < n) {
+      const ch = text[i];
+      if (ch === " " || ch === "\t") {
+        while (i < n && (text[i] === " " || text[i] === "\t")) i++;
+        tokens.push({ text: " ", isSpace: true, isCJK: false });
+        continue;
+      }
+      if (isCJK(ch)) {
+        tokens.push({ text: ch, isSpace: false, isCJK: true });
+        i++;
+      } else {
+        // Group consecutive Latin/digit/hyphen/ASCII punctuation into a single word token
+        let start = i;
+        while (i < n && text[i] !== " " && text[i] !== "\t" && !isCJK(text[i])) {
+          // Allow breaking after slash or long em-dash inside long strings
+          if ((text[i] === "/" || text[i] === "—") && i > start) {
+            i++;
+            break;
+          }
+          i++;
+        }
+        tokens.push({ text: text.slice(start, i), isSpace: false, isCJK: false });
+      }
+    }
+    return tokens;
+  }
+
+  // Compute micro-gap when CJK meets Latin/digit without an explicit space
+  function needsMicroGap(prevTok, currTok) {
+    if (!prevTok || !currTok || prevTok.isSpace || currTok.isSpace) return false;
+    const a = prevTok.text[prevTok.text.length - 1];
+    const b = currTok.text[0];
+    const aIsHan = a.charCodeAt(0) >= 0x4E00 && a.charCodeAt(0) <= 0x9FFF;
+    const bIsHan = b.charCodeAt(0) >= 0x4E00 && b.charCodeAt(0) <= 0x9FFF;
+    const aIsAlnum = /[A-Za-z0-9]/.test(a);
+    const bIsAlnum = /[A-Za-z0-9]/.test(b);
+    return (aIsHan && bIsAlnum) || (aIsAlnum && bIsHan);
+  }
+
+  function layoutParagraphs(ctx, rawText, maxWidth, fontSize, options = {}) {
+    const text = (rawText || "").replace(/\r\n/g, "\n").trim();
+    if (!text) return [];
+    const paras = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+    const cjkMode = options.forceCJK !== undefined ? options.forceCJK : isMostlyCJK(text);
+    const indentPx = options.indentFirstLine ? (cjkMode ? fontSize * 2 : 0) : 0;
+    const firstLinePrefixW = options.firstLinePrefixW || 0;
+    const microGapPx = fontSize * 0.14;
+    const lines = [];
+
+    for (let pIdx = 0; pIdx < paras.length; pIdx++) {
+      const tokens = tokenizeParagraph(paras[pIdx]);
+      let lineTokens = [];
+      let lineWidth = 0;
+      let isFirstOfPara = true;
+      const getAvail = () => {
+        if (pIdx === 0 && isFirstOfPara && firstLinePrefixW > 0) return maxWidth - firstLinePrefixW;
+        if (isFirstOfPara) return maxWidth - indentPx;
+        return maxWidth;
+      };
+
+      const pushLine = (isLast) => {
+        // Trim trailing space
+        while (lineTokens.length && lineTokens[lineTokens.length - 1].isSpace) {
+          const rem = lineTokens.pop();
+          lineWidth -= rem.w;
+        }
+        lines.push({
+          tokens: lineTokens,
+          width: lineWidth,
+          indent: (pIdx === 0 && isFirstOfPara && firstLinePrefixW > 0) ? firstLinePrefixW : (isFirstOfPara ? indentPx : 0),
+          availWidth: getAvail(),
+          isLastOfPara: isLast,
+          isFirstOfAll: (pIdx === 0 && isFirstOfPara),
+          paraGapBefore: (!isFirstOfPara ? 0 : (pIdx > 0 ? 1 : 0)),
+          cjkMode
+        });
+        lineTokens = [];
+        lineWidth = 0;
+        isFirstOfPara = false;
+      };
+
+      for (let t = 0; t < tokens.length; t++) {
+        const tok = tokens[t];
+        if (tok.isSpace && lineTokens.length === 0) continue; // No leading space
+        const w = ctx.measureText(tok.text).width;
+        const prev = lineTokens.length ? lineTokens[lineTokens.length - 1] : null;
+        const gap = needsMicroGap(prev, tok) ? microGapPx : 0;
+        const avail = getAvail();
+
+        // Check if it fits
+        if (lineTokens.length > 0 && lineWidth + gap + w > avail) {
+          // Strict Kinsoku (避头尾禁则):
+          // 1) Closing/punctuation forbidden at line start:
+          if (tok.text.length === 1 && NO_LINE_START.has(tok.text)) {
+            if ((lineWidth + gap + w) <= avail + fontSize * 0.42) {
+              // Slight hanging punctuation fits cleanly at line end
+              lineTokens.push({ ...tok, w, gap });
+              lineWidth += gap + w;
+              continue;
+            } else if (lineTokens.length > 1) {
+              // Push-out rule: pull preceding 1 token down onto next line together with punctuation!
+              const carryPrev = lineTokens.pop();
+              lineWidth -= (carryPrev.w + carryPrev.gap);
+              pushLine(false);
+              lineTokens.push({ ...carryPrev, gap: 0 });
+              lineWidth = carryPrev.w;
+              const pGap = needsMicroGap(carryPrev, tok) ? microGapPx : 0;
+              lineTokens.push({ ...tok, w, gap: pGap });
+              lineWidth += pGap + w;
+              continue;
+            }
+          }
+          // 2) Opening bracket forbidden at line end: move it to next line
+          let carry = null;
+          if (lineTokens.length > 1 && lineTokens[lineTokens.length - 1].text.length === 1 && NO_LINE_END.has(lineTokens[lineTokens.length - 1].text)) {
+            carry = lineTokens.pop();
+            lineWidth -= (carry.w + carry.gap);
+          }
+          pushLine(false);
+          if (carry) {
+            lineTokens.push({ ...carry, gap: 0 });
+            lineWidth = carry.w;
+          }
+          if (tok.isSpace) continue;
+          const newPrev = lineTokens.length ? lineTokens[lineTokens.length - 1] : null;
+          const newGap = needsMicroGap(newPrev, tok) ? microGapPx : 0;
+          lineTokens.push({ ...tok, w, gap: newGap });
+          lineWidth += newGap + w;
+        } else {
+          lineTokens.push({ ...tok, w, gap });
+          lineWidth += gap + w;
+        }
+      }
+      if (lineTokens.length > 0) pushLine(true);
+    }
+    return lines;
+  }
+
+  function drawLaidOutLines(ctx, lines, x, startY, lineHeight, fontSize, options = {}) {
+    const justify = options.justify !== false;
+    const paraExtraGap = lineHeight * 0.36;
+    let y = startY;
+
+    for (let li = 0; li < lines.length; li++) {
+      const ln = lines[li];
+      if (ln.paraGapBefore) y += paraExtraGap;
+
+      const drawX = x + ln.indent;
+      const toks = ln.tokens;
+      const slack = ln.availWidth - ln.width;
+
+      if (!justify || ln.isLastOfPara || toks.length <= 1 || slack <= 0.5) {
+        let cx = drawX;
+        for (let i = 0; i < toks.length; i++) {
+          cx += toks[i].gap;
+          if (!toks[i].isSpace) ctx.fillText(toks[i].text, cx, y);
+          cx += toks[i].w;
+        }
+      } else {
+        // Smart justification:
+        // In English mode, distribute slack across spaces (only if stretch is reasonable)
+        // In CJK mode, distribute slack across all token boundaries (CJK chars + spaces)
+        let spaceCount = 0;
+        for (let i = 0; i < toks.length; i++) if (toks[i].isSpace) spaceCount++;
+
+        if (!ln.cjkMode && spaceCount > 0) {
+          const extraPerSpace = slack / spaceCount;
+          // InDesign-style river protection: if stretching spaces would exceed natural reading limit, gently cap it
+          const appliedExtra = extraPerSpace <= fontSize * 0.44
+            ? extraPerSpace
+            : Math.min(extraPerSpace * 0.42, fontSize * 0.28);
+          let cx = drawX;
+          for (let i = 0; i < toks.length; i++) {
+            cx += toks[i].gap;
+            if (toks[i].isSpace) {
+              cx += toks[i].w + appliedExtra;
+            } else {
+              ctx.fillText(toks[i].text, cx, y);
+              cx += toks[i].w;
+            }
+          }
+        } else {
+          // CJK or mixed justification: distribute slack smoothly across gaps between tokens
+          const gaps = toks.length - 1;
+          const extraPerGap = Math.min(slack / gaps, fontSize * 0.38);
+          let cx = drawX;
+          for (let i = 0; i < toks.length; i++) {
+            cx += toks[i].gap;
+            if (!toks[i].isSpace) ctx.fillText(toks[i].text, cx, y);
+            cx += toks[i].w + (i < toks.length - 1 ? extraPerGap : 0);
+          }
+        }
+      }
+      y += lineHeight;
+    }
+    return y;
+  }
+
+  function measureLinesHeight(lines, lineHeight) {
+    if (!lines.length) return 0;
+    let h = lines.length * lineHeight;
+    const paraExtraGap = lineHeight * 0.36;
+    for (let i = 0; i < lines.length; i++) if (lines[i].paraGapBefore) h += paraExtraGap;
+    return h;
+  }
+
+  // Smart Title Line Breaker (balances 2-line titles cleanly at colons or midpoint!)
+  function wrapTitleSmart(ctx, rawTitle, maxWidth) {
+    const clean = (rawTitle || "").replace(/\r\n/g, "\n").trim();
+    if (!clean) return [""];
+
+    // If user explicitly added manual line breaks, respect them (still wrap if any line overflows)
+    if (clean.includes("\n")) {
+      const out = [];
+      for (const part of clean.split("\n")) {
+        const p = part.trim();
+        if (!p) continue;
+        if (ctx.measureText(p).width <= maxWidth) {
+          out.push(p);
+        } else {
+          const wrapped = wrapSimpleLine(ctx, p, maxWidth);
+          out.push(...wrapped);
+        }
+      }
+      return out.length ? out : [""];
+    }
+
+    // Fits on 1 line?
+    if (ctx.measureText(clean).width <= maxWidth) return [clean];
+
+    // Try breaking naturally after a colon (: or ：) if both halves fit cleanly!
+    const colonIdx = Math.max(clean.indexOf("："), clean.indexOf(":"));
+    if (colonIdx > 4 && colonIdx < clean.length - 4) {
+      const left = clean.slice(0, colonIdx + 1).trim();
+      const right = clean.slice(colonIdx + 1).trim();
+      if (ctx.measureText(left).width <= maxWidth && ctx.measureText(right).width <= maxWidth) {
+        return [left, right];
+      }
+    }
+
+    // Check greedy wrap first; if 2 lines, balance the split so line 2 isn't a tiny orphan!
+    const greedy = wrapSimpleLine(ctx, clean, maxWidth);
+    if (greedy.length === 2) {
+      const totalW = ctx.measureText(clean).width;
+      const targetW = totalW * 0.53;
+      const balanced = wrapSimpleLine(ctx, clean, Math.max(targetW, maxWidth * 0.58));
+      if (balanced.length === 2 &&
+          ctx.measureText(balanced[0]).width <= maxWidth &&
+          ctx.measureText(balanced[1]).width <= maxWidth) {
+        return balanced;
+      }
+    }
+    return greedy;
+  }
+
+  function wrapSimpleLine(ctx, text, maxWidth) {
+    const toks = tokenizeParagraph(text);
+    const out = [];
+    let cur = "";
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i].text;
+      if (cur === "" && toks[i].isSpace) continue;
+      const next = cur + t;
+      if (cur && ctx.measureText(next).width > maxWidth) {
+        if (t.length === 1 && NO_LINE_START.has(t)) {
+          cur = next;
+          continue;
+        }
+        out.push(cur.trim());
+        cur = toks[i].isSpace ? "" : t;
+      } else {
+        cur = next;
+      }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  // Helper: format 2-char Chinese name nicely (e.g. "张琼" -> "张  琼")
+  function formatDisplayName(name, wideSpace) {
+    const s = (name || "").trim();
+    if (/^[\u4e00-\u9fff]{2}$/.test(s)) {
+      return s[0] + (wideSpace ? "  " : " ") + s[1];
+    }
+    return s;
+  }
+
+  function formatSpeakerLine(name, org) {
+    const n = (name || "").trim();
+    const o = (org || "").trim();
+    if (!n && !o) return "";
+    if (!o) return n;
+    const enOrg = !isMostlyCJK(o);
+    return enOrg ? `${n} (${o})` : `${n}（${o}）`;
+  }
+
+  // Helper: rounded rect path
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  // Draw cropped speaker photo inside rounded rect
+  function drawSpeakerPhoto(ctx, x, y, w, h, radius) {
+    ctx.save();
+    roundRectPath(ctx, x, y, w, h, radius);
+    ctx.clip();
+
+    if (state.photoImg) {
+      const img = state.photoImg;
+      const boxRatio = w / h;
+      const imgRatio = img.width / img.height;
+      let drawW, drawH;
+      if (imgRatio > boxRatio) {
+        drawH = h * state.photoZoom;
+        drawW = drawH * imgRatio;
+      } else {
+        drawW = w * state.photoZoom;
+        drawH = drawW / imgRatio;
+      }
+      // Default vertical anchor slightly higher (0.38 instead of 0.5) to protect heads!
+      const cx = x + (w - drawW) * 0.5 + (state.photoPanX / 100) * w;
+      const cy = y + (h - drawH) * 0.36 + (state.photoPanY / 100) * h;
+      ctx.drawImage(img, cx, cy, drawW, drawH);
+    } else {
+      // Elegant placeholder
+      const g = ctx.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, "#2c4e99");
+      g.addColorStop(1, "#1a316e");
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.font = `600 ${Math.round(w * 0.085)}px "Noto Sans SC", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("请上传嘉宾照片", x + w / 2, y + h / 2);
+    }
+    ctx.restore();
+  }
+
+  // Draw Top-Right Forum Series Logo (Original lossless PNGs OR Custom Series/Summit!)
+  function drawSeriesHeader(ctx, targetRect) {
+    const { x, y, w, h } = targetRect;
+    if (state.series === "fenghua" && loadedImages.logoFenghua) {
+      ctx.drawImage(loadedImages.logoFenghua, x, y, w, h);
+      return;
+    }
+    if (state.series === "xingzhu" && loadedImages.logoXingzhu) {
+      ctx.drawImage(loadedImages.logoXingzhu, x, y, w, h);
+      return;
+    }
+    if (state.series === "dingxin" && loadedImages.logoDingxin) {
+      ctx.drawImage(loadedImages.logoDingxin, x, y, w, h);
+      return;
+    }
+
+    // Custom series / summit mode
+    if (state.customSeriesPrefix === "image" && state.customLogoImg) {
+      const im = state.customLogoImg;
+      const scale = Math.min(w / im.width, h / im.height);
+      const dw = im.width * scale, dh = im.height * scale;
+      ctx.drawImage(im, x + w - dw, y + (h - dh) / 2, dw, dh);
+      return;
+    }
+
+    const scale = w / 2120;
+    const title = (state.customSeriesName || "学术峰会").trim();
+    ctx.save();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.shadowColor = "rgba(8, 28, 72, 0.25)";
+    ctx.shadowBlur = 12 * scale;
+    ctx.shadowOffsetY = 3 * scale;
+    ctx.textBaseline = "middle";
+
+    if (state.customSeriesPrefix === "hupan" && loadedImages.logoHupanPrefix) {
+      const preW = 1385 * scale;
+      ctx.drawImage(loadedImages.logoHupanPrefix, x, y, preW, h);
+      const maxTxtW = w - preW - 20 * scale;
+      let fs = 156 * scale;
+      ctx.font = `700 ${fs}px "Noto Serif SC", "STXingkai", "KaiTi", "Noto Sans SC", serif`;
+      while (fs > 72 * scale && ctx.measureText(title).width > maxTxtW) {
+        fs -= 6 * scale;
+        ctx.font = `700 ${fs}px "Noto Serif SC", "STXingkai", "KaiTi", "Noto Sans SC", serif`;
+      }
+      ctx.textAlign = "left";
+      ctx.fillText(title, x + preW + 24 * scale, y + h * 0.475);
+    } else if (state.customSeriesPrefix === "emblem" && loadedImages.logoEmblem) {
+      const embW = 500 * scale;
+      ctx.drawImage(loadedImages.logoEmblem, x + 60 * scale, y, embW, h);
+      const maxTxtW = w - embW - 110 * scale;
+      let fs = 152 * scale;
+      ctx.font = `700 ${fs}px "Noto Serif SC", "KaiTi", "Noto Sans SC", serif`;
+      while (fs > 78 * scale && ctx.measureText(title).width > maxTxtW) {
+        fs -= 6 * scale;
+        ctx.font = `700 ${fs}px "Noto Serif SC", "KaiTi", "Noto Sans SC", serif`;
+      }
+      ctx.textAlign = "left";
+      ctx.fillText(title, x + embW + 95 * scale, y + h * 0.45);
+    } else {
+      let fs = 160 * scale;
+      ctx.font = `700 ${fs}px "Noto Serif SC", "KaiTi", "Noto Sans SC", serif`;
+      while (fs > 84 * scale && ctx.measureText(title).width > w - 40 * scale) {
+        fs -= 6 * scale;
+        ctx.font = `700 ${fs}px "Noto Serif SC", "KaiTi", "Noto Sans SC", serif`;
+      }
+      ctx.textAlign = "right";
+      ctx.fillText(title, x + w - 20 * scale, y + h * 0.45);
+    }
+    ctx.restore();
+  }
+
+  // Draw Portrait Cyan Tag with 4 Signature Slanted Bars ("报告人简介 ////" / "报告简介 ////")
+  function drawPortraitSectionTag(ctx, x, y, labelText) {
+    const tagH = 98;
+    const tagW = labelText.length >= 5 ? 520 : 450;
+    const slant = 42;
+
+    ctx.save();
+    // Main tag body (parallelogram right edge)
+    const grad = ctx.createLinearGradient(x, y, x + tagW + 220, y);
+    grad.addColorStop(0, "#159AF0");
+    grad.addColorStop(0.65, "#22C0F7");
+    grad.addColorStop(1, "#38D6FF");
+
+    ctx.shadowColor = "rgba(8, 22, 74, 0.32)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + tagW, y);
+    ctx.lineTo(x + tagW + slant, y + tagH);
+    ctx.lineTo(x, y + tagH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // 4 signature diagonal accent bars
+    ctx.shadowColor = "transparent";
+    const barW = 28;
+    const barGap = 24;
+    const alphas = [0.85, 0.65, 0.46, 0.28];
+    for (let i = 0; i < 4; i++) {
+      const bx = x + tagW + 24 + i * (barW + barGap);
+      ctx.beginPath();
+      ctx.moveTo(bx, y);
+      ctx.lineTo(bx + barW, y);
+      ctx.lineTo(bx + barW + slant, y + tagH);
+      ctx.lineTo(bx + slant, y + tagH);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(38, 198, 248, ${alphas[i]})`;
+      ctx.fill();
+    }
+
+    // Tag text
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 58px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(labelText, x + tagW * 0.49, y + tagH * 0.52);
+    ctx.restore();
+  }
+
+  // Draw 4-character evenly justified Chinese label ("主 讲 人" / "会议时间")
+  function drawJustifiedLabel(ctx, label, x, y, boxWidth) {
+    const chars = Array.from(label);
+    if (chars.length <= 1) {
+      ctx.fillText(label, x, y);
+      return;
+    }
+    let totalCharW = 0;
+    const widths = chars.map(c => {
+      const w = ctx.measureText(c).width;
+      totalCharW += w;
+      return w;
+    });
+    const gap = Math.max(0, (boxWidth - totalCharW) / (chars.length - 1));
+    let cx = x;
+    for (let i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], cx, y);
+      cx += widths[i] + gap;
+    }
+  }
+
+  // =========================================================================
+  // 4. PORTRAIT RENDERER (Logical coordinate space: 3543 x 6299)
+  // =========================================================================
+  function renderPortrait(canvas, outW, outH) {
+    if (!assetsReady || !loadedImages.bgPortrait) return;
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    const sx = outW / FULL_P.w;
+    const sy = outH / FULL_P.h;
+
+    ctx.save();
+    ctx.scale(sx, sy);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    // 1. Clean lossless background (already contains SEU top-left emblem & college title)
+    ctx.drawImage(loadedImages.bgPortrait, 0, 0, FULL_P.w, FULL_P.h);
+
+    // 2. Top-Right Forum Series Logo (pixel-exact original placement)
+    drawSeriesHeader(ctx, { x: 2049, y: 215, w: 1345, h: 279 });
+
+    const leftX = 285;
+    const rightEdge = 3260;
+    const contentW = rightEdge - leftX; // 2975
+
+    // 3. Main Title (auto-balanced, crisp typography + refined ghost layer)
+    const rawTitle = (state.title || "学术论坛报告题目").trim();
+    const titleIsCJK = isMostlyCJK(rawTitle);
+    const titleFontFam = fontFamilyFor("title", !titleIsCJK);
+
+    let titleFontSize = Math.round((titleIsCJK ? 132 : 120) * state.titleScale);
+    let titleLines = [];
+    for (let fs = titleFontSize; fs >= 84; fs -= 4) {
+      ctx.font = `700 ${fs}px ${titleFontFam}`;
+      const lines = wrapTitleSmart(ctx, rawTitle, contentW);
+      if (lines.length <= 2 || fs <= 96) {
+        titleFontSize = fs;
+        titleLines = lines;
+        // If single line CJK and slightly short, allow generous size
+        if (lines.length === 1 && titleIsCJK && fs >= 124) break;
+        if (lines.length <= 2 && fs <= (titleIsCJK ? 124 : 114)) break;
+        if (lines.length === 1) break;
+      }
+    }
+    if (titleLines.length > 3) {
+      // Tighten slightly so titles never exceed 3 lines
+      while (titleFontSize > 74) {
+        titleFontSize -= 4;
+        ctx.font = `700 ${titleFontSize}px ${titleFontFam}`;
+        titleLines = wrapTitleSmart(ctx, rawTitle, contentW);
+        if (titleLines.length <= 3) break;
+      }
+    }
+
+    const titleLineH = Math.round(titleFontSize * 1.32);
+    const titleStartY = titleLines.length === 1 ? 945 : (titleLines.length === 2 ? 865 : 815);
+
+    ctx.save();
+    ctx.font = `700 ${titleFontSize}px ${titleFontFam}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+
+    // Subtle translucent echo/ghost behind title
+    if (state.titleGhost !== "none") {
+      const ghostAlpha = state.titleGhost === "original" ? 0.19 : 0.105;
+      const ghostDx = state.titleGhost === "original" ? 28 : 16;
+      const ghostDy = state.titleGhost === "original" ? 56 : 36;
+      ctx.fillStyle = `rgba(255, 255, 255, ${ghostAlpha})`;
+      for (let i = 0; i < titleLines.length; i++) {
+        ctx.fillText(titleLines[i], leftX + ghostDx, titleStartY + i * titleLineH + ghostDy);
+      }
+    }
+
+    // Crisp foreground title
+    ctx.fillStyle = "#FFFFFF";
+    ctx.shadowColor = "rgba(5, 18, 56, 0.30)";
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 6;
+    for (let i = 0; i < titleLines.length; i++) {
+      ctx.fillText(titleLines[i], leftX, titleStartY + i * titleLineH);
+    }
+    ctx.restore();
+
+    const titleBottomY = titleStartY + titleLines.length * titleLineH;
+
+    // 4. Signature 3-color bar (pill ends for refined modern finish)
+    const barY = Math.max(1420, titleBottomY + (titleLines.length === 1 ? 155 : 92));
+    const barH = 22;
+    const barR = 11;
+    ctx.save();
+    ctx.fillStyle = "#FFFFFF";
+    roundRectPath(ctx, leftX, barY, 955, barH, barR);
+    ctx.fill();
+
+    ctx.fillStyle = "#62C5EC";
+    roundRectPath(ctx, leftX + 1015, barY, 485, barH, barR);
+    ctx.fill();
+
+    ctx.fillStyle = "#9BD1AD";
+    roundRectPath(ctx, leftX + 1560, barY, 320, barH, barR);
+    ctx.fill();
+    ctx.restore();
+
+    // 5. Seminar Basic Information Rows
+    const infoItems = [];
+    const spkLine = formatSpeakerLine(state.speakerName, state.speakerOrg);
+    if (spkLine) infoItems.push({ label: "主讲人", value: spkLine });
+    if (state.host.trim()) infoItems.push({ label: "主持人", value: state.host.trim() });
+    if (state.discussant.trim()) infoItems.push({ label: "点评人", value: state.discussant.trim() });
+    if (state.time.trim()) infoItems.push({ label: "会议时间", value: state.time.trim() });
+    if (state.location.trim()) infoItems.push({ label: "会议地点", value: state.location.trim() });
+
+    const manyInfo = infoItems.length >= 5;
+    const infoFs = manyInfo ? 68 : 74;
+    const infoRowH = manyInfo ? 112 : 124;
+    const labelBoxW = infoFs * 4.05;
+    const colonW = infoFs * 0.72;
+    const valX = leftX + labelBoxW + colonW;
+    const valMaxW = rightEdge - valX;
+    let infoY = barY + (manyInfo ? 115 : 135);
+
+    ctx.save();
+    ctx.textBaseline = "top";
+    ctx.textAlign = "left";
+    for (let i = 0; i < infoItems.length; i++) {
+      const item = infoItems[i];
+      // Label in refined cool ice-white
+      ctx.font = `500 ${infoFs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      ctx.fillStyle = "rgba(202, 232, 255, 0.92)";
+      drawJustifiedLabel(ctx, item.label, leftX, infoY, labelBoxW);
+      ctx.fillText("：", leftX + labelBoxW + 2, infoY);
+
+      // Value in crisp pure white (with wrapping if ultra-long)
+      ctx.font = `500 ${infoFs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      ctx.fillStyle = "#FFFFFF";
+      const valLines = wrapSimpleLine(ctx, item.value, valMaxW);
+      for (let v = 0; v < valLines.length; v++) {
+        ctx.fillText(valLines[v], valX, infoY + v * Math.round(infoFs * 1.32));
+      }
+      infoY += infoRowH + (valLines.length - 1) * Math.round(infoFs * 1.32);
+    }
+    ctx.restore();
+
+    // 6. Middle Dual Column (Left: Photo + Name + Org | Right: Speaker Bio Card)
+    //    & Bottom Full-Width Abstract Card (Jointly optimized so nothing ever overflows y=5750!)
+    const midY = Math.max(2360, infoY + 95);
+    const maxBottomY = 5745;
+
+    // Left Speaker Block dimensions
+    const backX = leftX;
+    const backY = midY + 115;
+    const backW = 665;
+    const backH = 835;
+
+    const photoX = leftX + 105; // 390
+    const photoY = midY;
+    const photoW = 640;
+    const photoH = 820;
+    const colCenterX = photoX + photoW / 2; // 710
+
+    // Right Bio Card horizontal geometry
+    const bioCardX = 1230;
+    const bioCardW = rightEdge - bioCardX; // 2030
+    const bioCardTopY = midY + 95;
+    const bioPadX = 102;
+    const bioPadTop = 94;
+    const bioPadBot = 82;
+    const bioTextW = bioCardW - bioPadX * 2;
+
+    // Bottom Abstract Card horizontal geometry (grid-aligned from leftX=285 to rightEdge=3260)
+    const absCardX = leftX;
+    const absCardW = contentW; // 2975
+    const absPadX = 112;
+    const absPadTop = 94;
+    const absPadBot = 86;
+    const absTextW = absCardW - absPadX * 2;
+
+    const bioText = (state.bio || "").trim();
+    const absText = (state.abstract || "").trim();
+    const bioIsCJK = isMostlyCJK(bioText);
+    const absIsCJK = isMostlyCJK(absText);
+
+    // Compute exact height of left speaker block (photo + name + divider + org)
+    const speakerColMinBottom = midY + 1315;
+
+    // Joint auto-fit solver for Portrait Bio & Abstract cards!
+    let bestLayout = null;
+    const startBodyFs = Math.round(62 * state.bodyScale);
+    const minBodyFs = 38;
+
+    for (let fs = startBodyFs; fs >= minBodyFs; fs -= 1.5) {
+      const lhBio = fs * (bioIsCJK ? 1.62 : 1.50);
+      const lhAbs = fs * (absIsCJK ? 1.62 : 1.50);
+
+      ctx.font = `400 ${fs}px ${fontFamilyFor("body", !bioIsCJK)}`;
+      const bioLines = layoutParagraphs(ctx, bioText, bioTextW, fs, { indentFirstLine: bioIsCJK });
+      const bioTextH = measureLinesHeight(bioLines, lhBio);
+      const bioCardH = Math.max(speakerColMinBottom - bioCardTopY - 40, bioPadTop + bioTextH + bioPadBot);
+
+      const bioCardBotY = bioCardTopY + bioCardH;
+      const gapBetweenCards = 145; // Enough room for the "报告简介" tag riding on top of bottom card!
+      const absCardTopY = Math.max(speakerColMinBottom + 110, bioCardBotY + gapBetweenCards);
+
+      ctx.font = `400 ${fs}px ${fontFamilyFor("body", !absIsCJK)}`;
+      const absLines = layoutParagraphs(ctx, absText, absTextW, fs, { indentFirstLine: absIsCJK });
+      const absTextH = measureLinesHeight(absLines, lhAbs);
+      const absCardH = Math.max(460, absPadTop + absTextH + absPadBot);
+
+      const absCardBotY = absCardTopY + absCardH;
+
+      bestLayout = {
+        fs, lhBio, lhAbs, bioLines, absLines,
+        bioCardH, bioCardBotY, absCardTopY, absCardH, absCardBotY
+      };
+      if (absCardBotY <= maxBottomY) break;
+    }
+
+    // Subtle visual balance polish: if there's lots of empty space below the abstract card, gently distribute breathing room
+    if (bestLayout && bestLayout.absCardBotY < 5480) {
+      const extra = Math.min(220, (5520 - bestLayout.absCardBotY) * 0.45);
+      bestLayout.absCardTopY += extra;
+      bestLayout.absCardBotY += extra;
+    }
+
+    // ---- Draw Left Speaker Column ----
+    // 6a. Offset blue gradient backing card
+    ctx.save();
+    const backGrad = ctx.createLinearGradient(backX, backY, backX, backY + backH);
+    backGrad.addColorStop(0, "rgba(85, 186, 240, 0.92)");
+    backGrad.addColorStop(0.55, "rgba(50, 96, 198, 0.62)");
+    backGrad.addColorStop(1, "rgba(32, 52, 148, 0.0)");
+    ctx.fillStyle = backGrad;
+    roundRectPath(ctx, backX, backY, backW, backH, 30);
+    ctx.fill();
+    ctx.restore();
+
+    // 6b. Photo with soft drop shadow & subtle glass rim
+    ctx.save();
+    ctx.shadowColor = "rgba(5, 14, 52, 0.46)";
+    ctx.shadowBlur = 40;
+    ctx.shadowOffsetY = 16;
+    ctx.fillStyle = "#1d3272";
+    roundRectPath(ctx, photoX, photoY, photoW, photoH, 26);
+    ctx.fill();
+    ctx.restore();
+
+    drawSpeakerPhoto(ctx, photoX, photoY, photoW, photoH, 26);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.30)";
+    ctx.lineWidth = 3;
+    roundRectPath(ctx, photoX, photoY, photoW, photoH, 26);
+    ctx.stroke();
+    ctx.restore();
+
+    // 6c. Speaker Name centered below photo
+    const displayName = formatDisplayName(state.speakerName || "主讲嘉宾", true);
+    let nameFs = isMostlyCJK(displayName) ? 104 : 92;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `700 ${nameFs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    while (nameFs > 58 && ctx.measureText(displayName).width > 790) {
+      nameFs -= 4;
+      ctx.font = `700 ${nameFs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    }
+    ctx.fillStyle = "#FFFFFF";
+    ctx.shadowColor = "rgba(5, 14, 52, 0.32)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    ctx.fillText(displayName, colCenterX, photoY + photoH + 128);
+    ctx.restore();
+
+    // 6d. Graceful fading horizontal divider line
+    const divY = photoY + photoH + 228;
+    ctx.save();
+    const divGrad = ctx.createLinearGradient(leftX + 35, divY, leftX + 820, divY);
+    divGrad.addColorStop(0, "rgba(170, 215, 255, 0.0)");
+    divGrad.addColorStop(0.2, "rgba(180, 224, 255, 0.65)");
+    divGrad.addColorStop(0.8, "rgba(180, 224, 255, 0.65)");
+    divGrad.addColorStop(1, "rgba(170, 215, 255, 0.0)");
+    ctx.fillStyle = divGrad;
+    ctx.fillRect(leftX + 35, divY, 785, 3);
+    ctx.restore();
+
+    // 6e. Speaker Affiliation centered below divider (supports 1 or 2 clean lines)
+    const orgTxt = (state.speakerOrg || "").trim();
+    if (orgTxt) {
+      ctx.save();
+      let orgFs = isMostlyCJK(orgTxt) ? 62 : 52;
+      ctx.font = `500 ${orgFs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      let orgLines = wrapSimpleLine(ctx, orgTxt, 810);
+      while (orgLines.length > 2 && orgFs > 40) {
+        orgFs -= 3;
+        ctx.font = `500 ${orgFs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+        orgLines = wrapSimpleLine(ctx, orgTxt, 810);
+      }
+      ctx.fillStyle = "rgba(235, 244, 255, 0.96)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const orgStartY = divY + (orgLines.length === 1 ? 54 : 36);
+      for (let i = 0; i < orgLines.length; i++) {
+        ctx.fillText(orgLines[i], colCenterX, orgStartY + i * Math.round(orgFs * 1.38));
+      }
+      ctx.restore();
+    }
+
+    // ---- Draw Right Bio Frosted Glass Card ----
+    const drawGlassCard = (x, y, w, h) => {
+      ctx.save();
+      const cardGrad = ctx.createLinearGradient(x, y, x, y + h);
+      cardGrad.addColorStop(0, "rgba(136, 178, 248, 0.27)");
+      cardGrad.addColorStop(0.65, "rgba(116, 154, 232, 0.16)");
+      cardGrad.addColorStop(1, "rgba(104, 134, 218, 0.06)");
+      ctx.fillStyle = cardGrad;
+      roundRectPath(ctx, x, y, w, h, 36);
+      ctx.fill();
+
+      // Delicate top-lit frosted glass rim
+      const strokeGrad = ctx.createLinearGradient(x, y, x, y + h);
+      strokeGrad.addColorStop(0, "rgba(182, 222, 255, 0.34)");
+      strokeGrad.addColorStop(0.4, "rgba(150, 194, 255, 0.14)");
+      strokeGrad.addColorStop(1, "rgba(140, 180, 255, 0.02)");
+      ctx.strokeStyle = strokeGrad;
+      ctx.lineWidth = 2.5;
+      roundRectPath(ctx, x, y, w, h, 36);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // Bio Card
+    drawGlassCard(bioCardX, bioCardTopY, bioCardW, bestLayout.bioCardH);
+    drawPortraitSectionTag(ctx, bioCardX + 115, bioCardTopY - 96, "报告人简介");
+
+    if (bestLayout.bioLines.length) {
+      ctx.save();
+      ctx.font = `400 ${bestLayout.fs}px ${fontFamilyFor("body", !bioIsCJK)}`;
+      ctx.fillStyle = "rgba(246, 250, 255, 0.96)";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      drawLaidOutLines(ctx, bestLayout.bioLines, bioCardX + bioPadX, bioCardTopY + bioPadTop, bestLayout.lhBio, bestLayout.fs);
+      ctx.restore();
+    }
+
+    // ---- Draw Bottom Abstract Frosted Glass Card ----
+    if (absText) {
+      drawGlassCard(absCardX, bestLayout.absCardTopY, absCardW, bestLayout.absCardH);
+      drawPortraitSectionTag(ctx, absCardX + 115, bestLayout.absCardTopY - 96, "报告简介");
+
+      ctx.save();
+      ctx.font = `400 ${bestLayout.fs}px ${fontFamilyFor("body", !absIsCJK)}`;
+      ctx.fillStyle = "rgba(246, 250, 255, 0.96)";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      drawLaidOutLines(ctx, bestLayout.absLines, absCardX + absPadX, bestLayout.absCardTopY + absPadTop, bestLayout.lhAbs, bestLayout.fs);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 5. LANDSCAPE RENDERER (Logical coordinate space: 6299 x 3543)
+  // =========================================================================
+  function renderLandscape(canvas, outW, outH) {
+    if (!assetsReady || !loadedImages.bgLandscape) return;
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    const sx = outW / FULL_L.w;
+    const sy = outH / FULL_L.h;
+
+    ctx.save();
+    ctx.scale(sx, sy);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    // 1. Clean lossless background (contains SEU top-left emblem & title + world map + skyline + waves)
+    ctx.drawImage(loadedImages.bgLandscape, 0, 0, FULL_L.w, FULL_L.h);
+
+    // 2. Top-Right Forum Series Logo (pixel-exact original placement)
+    drawSeriesHeader(ctx, { x: 3940, y: 100, w: 2120, h: 440 });
+
+    const leftX = 255;
+    const rightX = 6025;
+    const fullW = rightX - leftX; // 5770
+
+    // Right Speaker Photo geometry
+    const photoW = 735;
+    const photoH = 925;
+    const photoX = rightX - photoW; // 5290
+    const infoRightMaxX = photoX - 185; // 5105 (generous breathing room before photo!)
+
+    // 3. Upper Information Block (auto-fits smoothly within y=710..1760)
+    const rows = [];
+    rows.push({ label: "报告题目", value: (state.title || "学术论坛报告题目").trim(), isTitle: true });
+    const spkLine = formatSpeakerLine(state.speakerName, state.speakerOrg);
+    if (spkLine) rows.push({ label: "报告人", value: spkLine });
+    if (state.host.trim()) rows.push({ label: "主持人", value: state.host.trim() });
+    if (state.discussant.trim()) rows.push({ label: "点评人", value: state.discussant.trim() });
+    if (state.time.trim()) rows.push({ label: "会议时间", value: state.time.trim() });
+    if (state.location.trim()) rows.push({ label: "会议地点", value: state.location.trim() });
+
+    // Compute best upper font size so total block fits cleanly in [715..1755]
+    let upFs = Math.round(104 * state.titleScale);
+    let upLayout = null;
+    for (let fs = upFs; fs >= 74; fs -= 2) {
+      const labelW = fs * 4.15;
+      const colonW = fs * 0.80;
+      const valX = leftX + labelW + colonW;
+      const valMaxW = infoRightMaxX - valX;
+      const lineStep = Math.round(fs * 1.48);
+      const wrapStep = Math.round(fs * 1.32);
+
+      ctx.font = `700 ${fs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+      let totalH = 0;
+      const measured = [];
+      for (const r of rows) {
+        const lines = r.isTitle ? wrapTitleSmart(ctx, r.value, valMaxW) : wrapSimpleLine(ctx, r.value, valMaxW);
+        const rowH = (lines.length - 1) * wrapStep + lineStep;
+        measured.push({ ...r, lines, rowH });
+        totalH += rowH;
+      }
+      upLayout = { fs, labelW, colonW, valX, lineStep, wrapStep, measured, totalH };
+      if (totalH <= 1020) break;
+    }
+
+    // Center upper block vertically relative to [720..1735] & align photo cleanly with it!
+    const upperBandTop = 720;
+    const upperBandBot = 1755;
+    const infoStartY = Math.round(upperBandTop + Math.max(0, (upperBandBot - upperBandTop - upLayout.totalH) * 0.42));
+    const photoY = Math.round(Math.max(720, Math.min(795, infoStartY + (upLayout.totalH - photoH) * 0.45)));
+
+    // Render upper white info lines with refined anti-glare shadow
+    ctx.save();
+    ctx.font = `700 ${upLayout.fs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.shadowColor = "rgba(10, 34, 98, 0.34)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+
+    let cy = infoStartY;
+    for (const r of upLayout.measured) {
+      // Label slightly softer crisp white
+      ctx.fillStyle = "rgba(240, 248, 255, 0.96)";
+      drawJustifiedLabel(ctx, r.label, leftX, cy, upLayout.labelW);
+      ctx.fillText("：", leftX + upLayout.labelW + 4, cy);
+
+      // Value pure crisp white
+      ctx.fillStyle = "#FFFFFF";
+      for (let i = 0; i < r.lines.length; i++) {
+        ctx.fillText(r.lines[i], upLayout.valX, cy + i * upLayout.wrapStep);
+      }
+      cy += r.rowH;
+    }
+    ctx.restore();
+
+    // 4. Right Speaker Photo with crisp white glass frame & subtle floating shadow
+    ctx.save();
+    ctx.shadowColor = "rgba(14, 42, 110, 0.28)";
+    ctx.shadowBlur = 38;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = "#FFFFFF";
+    roundRectPath(ctx, photoX, photoY, photoW, photoH, 30);
+    ctx.fill();
+    ctx.restore();
+
+    drawSpeakerPhoto(ctx, photoX, photoY, photoW, photoH, 30);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.lineWidth = 4;
+    roundRectPath(ctx, photoX, photoY, photoW, photoH, 30);
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. Lower Reading Zone (Abstract + Bio) — Auto-sized to sit gracefully inside y=1850..3265
+    const lowerTopY = Math.max(1855, cy + 75);
+    const lowerMaxBotY = 3270;
+    const availLowerH = lowerMaxBotY - lowerTopY;
+
+    const absText = (state.abstract || "").trim();
+    const bioText = (state.bio || "").trim();
+    const absIsCJK = isMostlyCJK(absText);
+    const bioIsCJK = isMostlyCJK(bioText);
+
+    const blocks = [];
+    if (absText) blocks.push({ heading: "报告内容简介：", text: absText, isCJK: absIsCJK });
+    if (bioText) blocks.push({ heading: "报告人简介：", text: bioText, isCJK: bioIsCJK });
+
+    if (blocks.length > 0) {
+      let lowLayout = null;
+      const startLowFs = Math.round(78 * state.bodyScale);
+
+      for (let fs = startLowFs; fs >= 42; fs -= 1.5) {
+        const headingFs = Math.round(fs * 1.08);
+        const pillGap = 32; // space for left brand accent pill + padding
+        const blockGap = Math.round(fs * 0.95);
+        let totalH = 0;
+        const measuredBlocks = [];
+
+        for (let b = 0; b < blocks.length; b++) {
+          const blk = blocks[b];
+          const lh = fs * (blk.isCJK ? 1.60 : 1.48);
+
+          // Measure inline bold heading prefix width
+          ctx.font = `700 ${headingFs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+          const headW = ctx.measureText(blk.heading).width + pillGap + 8;
+
+          ctx.font = `400 ${fs}px ${fontFamilyFor("body", !blk.isCJK)}`;
+          const lines = layoutParagraphs(ctx, blk.text, fullW, fs, {
+            indentFirstLine: false,
+            firstLinePrefixW: headW
+          });
+          const bh = measureLinesHeight(lines, lh);
+          measuredBlocks.push({ ...blk, lines, lh, headingFs, headW, bh });
+          totalH += bh;
+          if (b < blocks.length - 1) totalH += blockGap;
+        }
+
+        lowLayout = { fs, blockGap, measuredBlocks, totalH };
+        if (totalH <= availLowerH) break;
+      }
+
+      // Gently center vertically if plenty of breathing room remains (never too low!)
+      const slackY = Math.max(0, availLowerH - lowLayout.totalH);
+      let by = lowerTopY + Math.min(115, slackY * 0.28);
+
+      for (let b = 0; b < lowLayout.measuredBlocks.length; b++) {
+        const blk = lowLayout.measuredBlocks[b];
+
+        // Brand vertical accent pill right before heading
+        const pillH = Math.round(blk.headingFs * 0.86);
+        const pillW = 13;
+        const pillY = by + Math.round((blk.headingFs - pillH) * 0.52);
+        ctx.save();
+        const pillGrad = ctx.createLinearGradient(leftX, pillY, leftX, pillY + pillH);
+        pillGrad.addColorStop(0, "#1252C2");
+        pillGrad.addColorStop(1, "#2BB6F0");
+        ctx.fillStyle = pillGrad;
+        roundRectPath(ctx, leftX, pillY, pillW, pillH, 6.5);
+        ctx.fill();
+
+        // Deep SEU navy heading
+        ctx.font = `700 ${blk.headingFs}px "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+        ctx.fillStyle = "#0F3174";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(blk.heading, leftX + pillW + 16, by - Math.round((blk.headingFs - lowLayout.fs) * 0.35));
+        ctx.restore();
+
+        // Body text in rich dark slate-navy (much more refined than harsh pure black)
+        ctx.save();
+        ctx.font = `400 ${lowLayout.fs}px ${fontFamilyFor("body", !blk.isCJK)}`;
+        ctx.fillStyle = "#17253D";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        drawLaidOutLines(ctx, blk.lines, leftX, by, blk.lh, lowLayout.fs);
+        ctx.restore();
+
+        by += blk.bh + lowLayout.blockGap;
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 6. THUMBNAIL PHOTO CROPPER & PREVIEW RENDER LOOP
+  // =========================================================================
+  function renderPhotoThumb() {
+    const c = document.getElementById("photoThumbCanvas");
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+    const stage = document.getElementById("photoStage");
+    const ph = document.getElementById("photoPlaceholder");
+    if (state.photoImg) {
+      stage.classList.add("has-img");
+      ph.style.display = "none";
+      drawSpeakerPhoto(ctx, 0, 0, c.width, c.height, 0);
+    } else {
+      stage.classList.remove("has-img");
+      ph.style.display = "flex";
+    }
+  }
+
+  let renderTimer = null;
+  function scheduleRender(immediate = false) {
+    if (renderTimer) clearTimeout(renderTimer);
+    if (immediate) {
+      doRender();
+    } else {
+      renderTimer = setTimeout(doRender, 45);
+    }
+  }
+
+  function doRender() {
+    if (!assetsReady) return;
+    const t0 = performance.now();
+    const cp = document.getElementById("canvasPortrait");
+    const cl = document.getElementById("canvasLandscape");
+    renderPortrait(cp, Math.round(FULL_P.w * PREV_SCALE), Math.round(FULL_P.h * PREV_SCALE));
+    renderLandscape(cl, Math.round(FULL_L.w * PREV_SCALE), Math.round(FULL_L.h * PREV_SCALE));
+    renderPhotoThumb();
+    const dt = Math.round(performance.now() - t0);
+    document.getElementById("renderInfo").textContent = `双版已同步渲染 (${dt}ms) · 点击任意海报放大检视`;
+    saveDraft();
+  }
+
+  // =========================================================================
+  // 7. HIGH-RES EXPORT WITH GENUINE 100 DPI JFIF METADATA INJECTION
+  // =========================================================================
+  function injectJpegDPI(arrayBuffer, dpi) {
+    const bytes = new Uint8Array(arrayBuffer);
+    // Standard JPEG starts with FF D8 FF E0 [len_hi len_lo] 'J' 'F' 'I' 'F' 00 [ver_hi ver_lo] [units] [x_hi x_lo] [y_hi y_lo]
+    if (bytes.length > 20 && bytes[0] === 0xFF && bytes[1] === 0xD8 &&
+        bytes[2] === 0xFF && bytes[3] === 0xE0 &&
+        bytes[6] === 0x4A && bytes[7] === 0x46 && bytes[8] === 0x49 && bytes[9] === 0x46) {
+      bytes[13] = 1; // units = pixels per inch (DPI)
+      bytes[14] = (dpi >> 8) & 0xFF;
+      bytes[15] = dpi & 0xFF;
+      bytes[16] = (dpi >> 8) & 0xFF;
+      bytes[17] = dpi & 0xFF;
+      return new Blob([bytes], { type: "image/jpeg" });
+    }
+    return new Blob([bytes], { type: "image/jpeg" });
+  }
+
+  function buildExportFilename(orientation) {
+    let prefix = (state.filePrefix || "").trim();
+    if (!prefix) {
+      // Auto extract YYMMDD from meeting time (e.g. "2026年11月27日" -> "261127")
+      let dateTag = "";
+      const m = (state.time || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+      if (m) {
+        dateTag = m[1].slice(-2) + m[2].padStart(2, "0") + m[3].padStart(2, "0");
+      } else {
+        const now = new Date();
+        dateTag = String(now.getFullYear()).slice(-2) +
+                  String(now.getMonth() + 1).padStart(2, "0") +
+                  String(now.getDate()).padStart(2, "0");
+      }
+      const spk = (state.speakerName || "嘉宾").trim().replace(/[\\/:*?"<>|]/g, "");
+      prefix = `${dateTag}${spk}`;
+    }
+    const modeTag = state.exportMode === "print" ? "原图" : "公众号";
+    const oriTag = orientation === "portrait" ? "竖版" : "横版";
+    const ext = state.exportFormat === "png" ? "png" : "jpg";
+    return `${prefix}-${oriTag}-${modeTag}.${ext}`;
+  }
+
+  async function exportPoster(orientation) {
+    if (!assetsReady) {
+      showToast("模板素材仍在加载中，请稍候...");
+      return;
+    }
+    const isPrint = state.exportMode === "print";
+    let w, h;
+    if (orientation === "portrait") {
+      w = isPrint ? FULL_P.w : 1800;
+      h = isPrint ? FULL_P.h : 3200;
+    } else {
+      w = isPrint ? FULL_L.w : 2560;
+      h = isPrint ? FULL_L.h : 1440;
+    }
+
+    showToast(`正在生成高清${orientation === "portrait" ? "竖版" : "横版"}海报 (${w}×${h})...`);
+    await new Promise(r => setTimeout(r, 40)); // let toast paint
+
+    const off = document.createElement("canvas");
+    if (orientation === "portrait") renderPortrait(off, w, h);
+    else renderLandscape(off, w, h);
+
+    const isPng = state.exportFormat === "png";
+    const mime = isPng ? "image/png" : "image/jpeg";
+    const quality = isPrint ? 0.94 : 0.92;
+
+    const rawBlob = await new Promise(resolve => off.toBlob(resolve, mime, quality));
+    let finalBlob = rawBlob;
+    if (!isPng) {
+      const buf = await rawBlob.arrayBuffer();
+      finalBlob = injectJpegDPI(buf, isPrint ? 100 : 96);
+    }
+
+    const url = URL.createObjectURL(finalBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = buildExportFilename(orientation);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+    const sizeMB = (finalBlob.size / (1024 * 1024)).toFixed(2);
+    showToast(`已导出：${a.download}（${w}×${h}，${sizeMB} MB）`);
+  }
+
+  // =========================================================================
+  // 8. SMART PASTE PARSER & JSON IMPORT / EXPORT
+  // =========================================================================
+  function parseSmartNotice(raw) {
+    const text = (raw || "").replace(/\r\n/g, "\n").trim();
+    if (!text) return;
+
+    // Detect series
+    if (/风华/.test(text)) state.series = "fenghua";
+    else if (/兴竹/.test(text)) state.series = "xingzhu";
+    else if (/鼎新/.test(text)) state.series = "dingxin";
+
+    const fieldMatchers = [
+      { key: "title",      re: /^(?:报告题目|讲座题目|题目|主题|Title)\s*[：:]\s*(.*)$/i },
+      { key: "speaker",    re: /^(?:主讲人|报告人|主讲嘉宾|演讲嘉宾|Speaker)\s*[：:]\s*(.*)$/i },
+      { key: "host",       re: /^(?:主持人|主持|Host)\s*[：:]\s*(.*)$/i },
+      { key: "discussant", re: /^(?:点评人|评议人|点评嘉宾|Discussant)\s*[：:]\s*(.*)$/i },
+      { key: "time",       re: /^(?:会议时间|讲座时间|报告时间|时间|Time)\s*[：:]\s*(.*)$/i },
+      { key: "location",   re: /^(?:会议地点|讲座地点|报告地点|地点|Location|Venue)\s*[：:]\s*(.*)$/i },
+      { key: "bio",        re: /^(?:报告人简介|主讲人简介|嘉宾简介|个人简介|Bio|Biography)\s*[：:]\s*(.*)$/i },
+      { key: "abstract",   re: /^(?:报告内容简介|报告简介|讲座简介|内容简介|摘要|Abstract)\s*[：:]\s*(.*)$/i }
+    ];
+
+    const lines = text.split("\n");
+    const extracted = {};
+    let currentKey = null;
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        if (currentKey === "bio" || currentKey === "abstract") {
+          extracted[currentKey] = (extracted[currentKey] || "") + "\n";
+        }
+        continue;
+      }
+      let matched = false;
+      for (const fm of fieldMatchers) {
+        const m = line.match(fm.re);
+        if (m) {
+          currentKey = fm.key;
+          extracted[currentKey] = (m[1] || "").trim();
+          matched = true;
+          break;
+        }
+      }
+      if (!matched && currentKey) {
+        const sep = (currentKey === "bio" || currentKey === "abstract") ? "\n" : " ";
+        extracted[currentKey] = ((extracted[currentKey] || "") + sep + line).trim();
+      }
+    }
+
+    if (extracted.title) state.title = extracted.title;
+    if (extracted.speaker) {
+      // Split "姓名（单位）" or "Name (Org)"
+      const m = extracted.speaker.match(/^(.+?)\s*[（(](.+?)[）)]\s*$/);
+      if (m) {
+        state.speakerName = m[1].trim();
+        state.speakerOrg = m[2].trim();
+      } else {
+        state.speakerName = extracted.speaker;
+      }
+    }
+    if (extracted.host !== undefined) state.host = extracted.host;
+    if (extracted.discussant !== undefined) state.discussant = extracted.discussant;
+    if (extracted.time) state.time = extracted.time;
+    if (extracted.location) state.location = extracted.location;
+    if (extracted.bio) state.bio = extracted.bio;
+    if (extracted.abstract) state.abstract = extracted.abstract;
+
+    syncUIFromState();
+    scheduleRender(true);
+    showToast("已智能识别并填入表单，请检查右侧预览！");
+  }
+
+  function exportConfigJson() {
+    const payload = {
+      version: 1,
+      series: state.series,
+      customSeriesName: state.customSeriesName,
+      customSeriesPrefix: state.customSeriesPrefix,
+      title: state.title,
+      speakerName: state.speakerName,
+      speakerOrg: state.speakerOrg,
+      host: state.host,
+      discussant: state.discussant,
+      time: state.time,
+      location: state.location,
+      bio: state.bio,
+      abstract: state.abstract,
+      fontStyle: state.fontStyle,
+      titleGhost: state.titleGhost,
+      titleScale: state.titleScale,
+      bodyScale: state.bodyScale,
+      photoZoom: state.photoZoom,
+      photoPanX: state.photoPanX,
+      photoPanY: state.photoPanY
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(state.speakerName || "海报配置").trim()}-配置.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast("配置已导出保存");
+  }
+
+  function importConfigJson(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const obj = JSON.parse(reader.result);
+        const fields = [
+          "series","customSeriesName","customSeriesPrefix","title","speakerName","speakerOrg",
+          "host","discussant","time","location","bio","abstract","fontStyle","titleGhost",
+          "titleScale","bodyScale","photoZoom","photoPanX","photoPanY"
+        ];
+        for (const k of fields) {
+          if (obj[k] !== undefined) state[k] = obj[k];
+        }
+        syncUIFromState();
+        scheduleRender(true);
+        showToast("已成功导入海报配置！");
+      } catch (err) {
+        showToast("配置文件格式不正确，导入失败");
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  // LocalStorage draft persistence
+  const STORAGE_KEY = "seu_sem_poster_draft_v1";
+  function saveDraft() {
+    try {
+      const data = {
+        series: state.series,
+        customSeriesName: state.customSeriesName,
+        customSeriesPrefix: state.customSeriesPrefix,
+        title: state.title,
+        speakerName: state.speakerName,
+        speakerOrg: state.speakerOrg,
+        host: state.host,
+        discussant: state.discussant,
+        time: state.time,
+        location: state.location,
+        bio: state.bio,
+        abstract: state.abstract,
+        fontStyle: state.fontStyle,
+        titleGhost: state.titleGhost,
+        titleScale: state.titleScale,
+        bodyScale: state.bodyScale
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  function restoreDraft() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const obj = JSON.parse(raw);
+      if (!obj || (!obj.title && !obj.speakerName)) return false;
+      Object.assign(state, obj);
+      if (!state.photoImg && loadedImages.demo_zhangqiong) {
+        if (state.series === "xingzhu" && loadedImages.demo_wulingxiao) state.photoImg = loadedImages.demo_wulingxiao;
+        else if (state.series === "dingxin" && loadedImages.demo_anmingzhang) state.photoImg = loadedImages.demo_anmingzhang;
+        else state.photoImg = loadedImages.demo_zhangqiong;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // =========================================================================
+  // 9. UI BINDINGS & INTERACTIVITY
+  // =========================================================================
+  function syncUIFromState() {
+    document.querySelectorAll(".series-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.series === state.series);
+    });
+    document.getElementById("customSeriesBox").classList.toggle("show", state.series === "custom");
+    document.getElementById("customSeriesName").value = state.customSeriesName;
+    document.getElementById("customSeriesPrefix").value = state.customSeriesPrefix;
+    document.getElementById("customLogoUploadRow").style.display =
+      state.customSeriesPrefix === "image" ? "block" : "none";
+
+    document.getElementById("fTitle").value = state.title;
+    document.getElementById("fSpeakerName").value = state.speakerName;
+    document.getElementById("fSpeakerOrg").value = state.speakerOrg;
+    document.getElementById("fHost").value = state.host;
+    document.getElementById("fDiscussant").value = state.discussant;
+    document.getElementById("fTime").value = state.time;
+    document.getElementById("fLocation").value = state.location;
+    document.getElementById("fBio").value = state.bio;
+    document.getElementById("fAbstract").value = state.abstract;
+
+    document.getElementById("bioCount").textContent = `${state.bio.length} 字符`;
+    document.getElementById("absCount").textContent = `${state.abstract.length} 字符`;
+
+    document.getElementById("photoZoom").value = Math.round(state.photoZoom * 100);
+    document.getElementById("photoZoomVal").textContent = `${Math.round(state.photoZoom * 100)}%`;
+    document.getElementById("photoPanX").value = Math.round(state.photoPanX);
+    document.getElementById("photoPanXVal").textContent = Math.round(state.photoPanX);
+    document.getElementById("photoPanY").value = Math.round(state.photoPanY);
+    document.getElementById("photoPanYVal").textContent = Math.round(state.photoPanY);
+
+    document.getElementById("optFontStyle").value = state.fontStyle;
+    document.getElementById("optTitleGhost").value = state.titleGhost;
+    document.getElementById("optTitleScale").value = Math.round(state.titleScale * 100);
+    document.getElementById("optTitleScaleVal").textContent = `${Math.round(state.titleScale * 100)}%`;
+    document.getElementById("optBodyScale").value = Math.round(state.bodyScale * 100);
+    document.getElementById("optBodyScaleVal").textContent = `${Math.round(state.bodyScale * 100)}%`;
+    document.getElementById("optFilePrefix").value = state.filePrefix;
+  }
+
+  function applyPreset(key, silent = false) {
+    const p = PRESETS[key];
+    if (!p) return;
+    state.series = p.series;
+    state.title = p.title;
+    state.speakerName = p.speakerName;
+    state.speakerOrg = p.speakerOrg;
+    state.host = p.host;
+    state.discussant = p.discussant;
+    state.time = p.time;
+    state.location = p.location;
+    state.bio = p.bio;
+    state.abstract = p.abstract;
+    state.photoZoom = 1.0;
+    state.photoPanX = 0;
+    state.photoPanY = 0;
+    if (p.demoPhoto && loadedImages["demo_" + p.demoPhoto]) {
+      state.photoImg = loadedImages["demo_" + p.demoPhoto];
+    }
+    syncUIFromState();
+    scheduleRender(true);
+    if (!silent) showToast(`已加载演示范例`);
+  }
+
+  function handlePhotoFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        state.photoImg = await loadImage(reader.result);
+        state.photoZoom = 1.0;
+        state.photoPanX = 0;
+        state.photoPanY = 0;
+        syncUIFromState();
+        scheduleRender(true);
+        showToast("已载入嘉宾照片，可在小框内拖动调整构图");
+      } catch (_) {
+        showToast("无法读取该图片文件");
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function bindEvents() {
+    // Series buttons
+    document.querySelectorAll(".series-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.series = btn.dataset.series;
+        syncUIFromState();
+        scheduleRender(true);
+      });
+    });
+
+    document.getElementById("customSeriesName").addEventListener("input", e => {
+      state.customSeriesName = e.target.value;
+      scheduleRender();
+    });
+    document.getElementById("customSeriesPrefix").addEventListener("change", e => {
+      state.customSeriesPrefix = e.target.value;
+      document.getElementById("customLogoUploadRow").style.display =
+        state.customSeriesPrefix === "image" ? "block" : "none";
+      scheduleRender(true);
+    });
+    document.getElementById("btnUploadCustomLogo").addEventListener("click", () => {
+      document.getElementById("customLogoInput").click();
+    });
+    document.getElementById("customLogoInput").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        state.customLogoImg = await loadImage(reader.result);
+        document.getElementById("customLogoStatus").textContent = f.name;
+        scheduleRender(true);
+      };
+      reader.readAsDataURL(f);
+    });
+
+    // Presets
+    document.querySelectorAll(".preset-chip").forEach(chip => {
+      chip.addEventListener("click", () => applyPreset(chip.dataset.preset));
+    });
+
+    // Text inputs
+    const textMap = [
+      ["fTitle", "title"], ["fSpeakerName", "speakerName"], ["fSpeakerOrg", "speakerOrg"],
+      ["fHost", "host"], ["fDiscussant", "discussant"], ["fTime", "time"], ["fLocation", "location"],
+      ["fBio", "bio"], ["fAbstract", "abstract"], ["optFilePrefix", "filePrefix"]
+    ];
+    for (const [id, key] of textMap) {
+      document.getElementById(id).addEventListener("input", e => {
+        state[key] = e.target.value;
+        if (key === "bio") document.getElementById("bioCount").textContent = `${state.bio.length} 字符`;
+        if (key === "abstract") document.getElementById("absCount").textContent = `${state.abstract.length} 字符`;
+        scheduleRender();
+      });
+    }
+
+    // Photo pick, drag-drop, drag-pan & wheel-zoom
+    const photoInput = document.getElementById("photoInput");
+    document.getElementById("btnPickPhoto").addEventListener("click", () => photoInput.click());
+    photoInput.addEventListener("change", e => {
+      if (e.target.files[0]) handlePhotoFile(e.target.files[0]);
+      photoInput.value = "";
+    });
+    document.getElementById("btnResetPhoto").addEventListener("click", () => {
+      state.photoZoom = 1.0; state.photoPanX = 0; state.photoPanY = 0;
+      syncUIFromState(); scheduleRender(true);
+    });
+
+    const stage = document.getElementById("photoStage");
+    stage.addEventListener("click", () => {
+      if (!state.photoImg) photoInput.click();
+    });
+    stage.addEventListener("dragover", e => { e.preventDefault(); stage.style.borderColor = "#1456c4"; });
+    stage.addEventListener("dragleave", () => { stage.style.borderColor = ""; });
+    stage.addEventListener("drop", e => {
+      e.preventDefault(); stage.style.borderColor = "";
+      if (e.dataTransfer.files[0]) handlePhotoFile(e.dataTransfer.files[0]);
+    });
+
+    let dragging = false, startX = 0, startY = 0, initPanX = 0, initPanY = 0;
+    stage.addEventListener("mousedown", e => {
+      if (!state.photoImg) return;
+      dragging = true; startX = e.clientX; startY = e.clientY;
+      initPanX = state.photoPanX; initPanY = state.photoPanY;
+    });
+    window.addEventListener("mousemove", e => {
+      if (!dragging) return;
+      state.photoPanX = Math.max(-50, Math.min(50, initPanX + (e.clientX - startX) * 0.65));
+      state.photoPanY = Math.max(-50, Math.min(50, initPanY + (e.clientY - startY) * 0.65));
+      syncUIFromState();
+      scheduleRender();
+    });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    stage.addEventListener("wheel", e => {
+      if (!state.photoImg) return;
+      e.preventDefault();
+      state.photoZoom = Math.max(1.0, Math.min(2.6, state.photoZoom + (e.deltaY < 0 ? 0.08 : -0.08)));
+      syncUIFromState();
+      scheduleRender();
+    }, { passive: false });
+
+    // Photo sliders
+    document.getElementById("photoZoom").addEventListener("input", e => {
+      state.photoZoom = Number(e.target.value) / 100;
+      document.getElementById("photoZoomVal").textContent = `${e.target.value}%`;
+      scheduleRender();
+    });
+    document.getElementById("photoPanX").addEventListener("input", e => {
+      state.photoPanX = Number(e.target.value);
+      document.getElementById("photoPanXVal").textContent = e.target.value;
+      scheduleRender();
+    });
+    document.getElementById("photoPanY").addEventListener("input", e => {
+      state.photoPanY = Number(e.target.value);
+      document.getElementById("photoPanYVal").textContent = e.target.value;
+      scheduleRender();
+    });
+
+    // Advanced options
+    document.getElementById("optFontStyle").addEventListener("change", e => {
+      state.fontStyle = e.target.value; scheduleRender(true);
+    });
+    document.getElementById("optTitleGhost").addEventListener("change", e => {
+      state.titleGhost = e.target.value; scheduleRender(true);
+    });
+    document.getElementById("optTitleScale").addEventListener("input", e => {
+      state.titleScale = Number(e.target.value) / 100;
+      document.getElementById("optTitleScaleVal").textContent = `${e.target.value}%`;
+      scheduleRender();
+    });
+    document.getElementById("optBodyScale").addEventListener("input", e => {
+      state.bodyScale = Number(e.target.value) / 100;
+      document.getElementById("optBodyScaleVal").textContent = `${e.target.value}%`;
+      scheduleRender();
+    });
+
+    // Export mode tabs & buttons
+    document.querySelectorAll(".export-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        state.exportMode = tab.dataset.exportMode;
+        document.querySelectorAll(".export-tab").forEach(t => t.classList.toggle("active", t === tab));
+        document.getElementById("exportSpecText").textContent =
+          state.exportMode === "print"
+            ? "竖版 3543×6299 · 横版 6299×3543（原版 100 DPI 喷绘/易拉宝规格）"
+            : "竖版 1800×3200 · 横版 2560×1440（公众号高清轻量，微信不压糊）";
+      });
+    });
+    document.getElementById("exportFormat").addEventListener("change", e => {
+      state.exportFormat = e.target.value;
+    });
+    document.getElementById("btnExportPortrait").addEventListener("click", () => exportPoster("portrait"));
+    document.getElementById("btnExportLandscape").addEventListener("click", () => exportPoster("landscape"));
+    document.getElementById("btnExportBoth").addEventListener("click", async () => {
+      await exportPoster("portrait");
+      await new Promise(r => setTimeout(r, 350));
+      await exportPoster("landscape");
+    });
+
+    // View mode switch
+    document.querySelectorAll(".view-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.viewMode = btn.dataset.view;
+        document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b === btn));
+        const stage = document.getElementById("previewStage");
+        const fp = document.getElementById("framePortrait");
+        const fl = document.getElementById("frameLandscape");
+        stage.classList.toggle("single-mode", state.viewMode !== "both");
+        fp.classList.toggle("hidden", state.viewMode === "landscape");
+        fl.classList.toggle("hidden", state.viewMode === "portrait");
+      });
+    });
+
+    // Click poster to inspect high-res in lightbox
+    const openLightbox = (orientation) => {
+      const off = document.createElement("canvas");
+      if (orientation === "portrait") renderPortrait(off, 1440, 2560);
+      else renderLandscape(off, 2240, 1260);
+      document.getElementById("lightboxImg").src = off.toDataURL("image/jpeg", 0.92);
+      document.getElementById("lightboxModal").classList.add("open");
+    };
+    document.getElementById("wrapPortrait").addEventListener("click", () => openLightbox("portrait"));
+    document.getElementById("wrapLandscape").addEventListener("click", () => openLightbox("landscape"));
+    document.getElementById("lightboxModal").addEventListener("click", () => {
+      document.getElementById("lightboxModal").classList.remove("open");
+    });
+
+    // Topbar tools: Smart Paste, Import/Export JSON, Clear
+    const pasteModal = document.getElementById("pasteModal");
+    document.getElementById("btnSmartPaste").addEventListener("click", () => {
+      pasteModal.classList.add("open");
+      document.getElementById("smartPasteInput").focus();
+    });
+    const closePaste = () => pasteModal.classList.remove("open");
+    document.getElementById("closePasteModal").addEventListener("click", closePaste);
+    document.getElementById("cancelPasteModal").addEventListener("click", closePaste);
+    document.getElementById("applySmartPaste").addEventListener("click", () => {
+      parseSmartNotice(document.getElementById("smartPasteInput").value);
+      closePaste();
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", exportConfigJson);
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      document.getElementById("jsonFileInput").click();
+    });
+    document.getElementById("jsonFileInput").addEventListener("change", e => {
+      if (e.target.files[0]) importConfigJson(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnClearForm").addEventListener("click", () => {
+      state.title = ""; state.speakerName = ""; state.speakerOrg = "";
+      state.host = ""; state.discussant = ""; state.time = ""; state.location = "";
+      state.bio = ""; state.abstract = ""; state.photoImg = null;
+      state.photoZoom = 1.0; state.photoPanX = 0; state.photoPanY = 0;
+      syncUIFromState(); scheduleRender(true);
+      showToast("已清空，可开始制作新海报");
+    });
+
+    // Expose hook for automated high-res verification & testing
+    window.__POSTER_API__ = {
+      setState(patch) {
+        Object.assign(state, patch);
+        if (patch.demoPhoto && loadedImages["demo_" + patch.demoPhoto]) {
+          state.photoImg = loadedImages["demo_" + patch.demoPhoto];
+        }
+        syncUIFromState();
+        doRender();
+      },
+      renderToDataUrl(orientation, w, h) {
+        const off = document.createElement("canvas");
+        if (orientation === "portrait") renderPortrait(off, w, h);
+        else renderLandscape(off, w, h);
+        return off.toDataURL("image/jpeg", 0.94);
+      },
+      isReady: () => assetsReady
+    };
+  }
+
+  bindEvents();
+  initAssets();
+})();
+</script>
+</body>
+</html>
